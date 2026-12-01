@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/index.html",
+    "violations": [
+      {
+        "id": "button-name",
+        "impact": "critical",
+        "help": "Buttons must have discernible text",
+        "helpUrl": "https://example.test/rules/button-name",
+        "nodes": [
+          { "target": ["button.icon-btn"], "html": "<button class=\"icon-btn\"></button>" },
+          { "target": ["button.icon-btn"], "html": "<button class=\"icon-btn\"></button>" },
+          { "target": ["#embed", "button.inner"], "html": "<button class=\"inner\"></button>" },
+          { "target": [["#host", "button.shadow"]], "html": "<button class=\"shadow\"></button>" }
+        ]
+      },
+      {
+        "id": "link-name",
+        "impact": null,
+        "help": "Links must have discernible text",
+        "nodes": [{ "target": ["a.logo"] }]
+      }
+    ]
+  },
+  {
+    "route": "/products.html",
+    "violations": [
+      {
+        "id": "image-alt",
+        "impact": "critical",
+        "help": "Images must have alternative text",
+        "helpUrl": "https://example.test/rules/image-alt",
+        "nodes": [{ "target": ["#hero-photo"], "html": "<img id=\"hero-photo\">" }]
+      }
+    ]
+  },
+  { "route": "/contact.html", "violations": [] }
+]

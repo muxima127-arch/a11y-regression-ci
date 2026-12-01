@@ -34,6 +34,9 @@ export function parseConfig(text: string, baseDir: string): Config {
   }
   for (const r of routes as string[]) {
     if (!r.startsWith("/")) throw new Error(`Route "${r}" must start with "/"`);
+    if (r.startsWith("//") || r.includes("\\")) {
+      throw new Error(`Route "${r}" must be a path on the base host (no "//" prefix, no backslashes)`);
+    }
   }
   if (typeof raw.baseline !== "string") throw new Error('Config "baseline" must be a string path');
   if (raw.failOn !== undefined && !isImpact(raw.failOn)) {
@@ -65,6 +68,16 @@ export async function loadConfig(path: string): Promise<Config> {
     throw new Error(`Config file not found: ${path}`);
   }
   return parseConfig(text, dirname(abs));
+}
+
+/** Resolve a route against the base URL and refuse anything that leaves the base origin. */
+export function resolveRouteUrl(route: string, baseUrl: string): string {
+  const base = new URL(baseUrl);
+  const url = new URL(route, base);
+  if (url.origin !== base.origin) {
+    throw new Error(`Route "${route}" leaves the base origin ${base.origin}`);
+  }
+  return url.toString();
 }
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

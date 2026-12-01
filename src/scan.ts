@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { resolveRouteUrl } from "./config.js";
 import type { AxeViolation, RouteScan } from "./types.js";
 
 const require = createRequire(import.meta.url);
@@ -32,7 +33,7 @@ export async function scanRoutes(opts: ScanOptions): Promise<RouteScan[]> {
     for (const route of opts.routes) {
       const page = await context.newPage();
       try {
-        const url = new URL(route, opts.baseUrl).toString();
+        const url = resolveRouteUrl(route, opts.baseUrl);
         const resp = await page.goto(url, { waitUntil: "load" });
         if (!resp || resp.status() >= 400) {
           throw new Error(`Route ${route} returned HTTP ${resp ? resp.status() : "no response"}`);

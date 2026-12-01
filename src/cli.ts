@@ -2,14 +2,13 @@
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { buildBaseline, diffAgainstBaseline, loadBaseline, saveBaseline } from "./baseline.js";
+import { buildBaseline, diffAgainstBaseline, loadBaseline, loadPreviousBaseline, saveBaseline } from "./baseline.js";
 import { assertLocalUrl, isImpact, loadConfig, IMPACTS } from "./config.js";
 import { evaluateGate } from "./gate.js";
 import { toIssues } from "./normalize.js";
 import { toConsole, toGithubAnnotations, toJsonReport, toMarkdownReport } from "./report.js";
 import { scanRoutes } from "./scan.js";
 import { serveStatic } from "./server.js";
-import type { Baseline } from "./types.js";
 
 const USAGE = `Usage: a11y-ci <check|baseline> --config <file> [options]
 
@@ -78,12 +77,7 @@ async function main(argv: string[]): Promise<number> {
   const current = toIssues(scans);
 
   if (command === "baseline") {
-    let previous: Baseline | undefined;
-    try {
-      previous = await loadBaseline(baselinePath);
-    } catch {
-      previous = undefined;
-    }
+    const previous = await loadPreviousBaseline(baselinePath);
     const next = buildBaseline(current, cfg.routes, previous);
     await saveBaseline(baselinePath, next);
     console.log(`Baseline written: ${next.issues.length} issue(s) from ${cfg.routes.length} route(s)`);

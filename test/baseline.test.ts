@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   buildBaseline,
+  loadPreviousBaseline,
   diffAgainstBaseline,
   parseBaseline,
   serializeBaseline,
@@ -97,5 +101,27 @@ describe("baseline file", () => {
     expect(() => parseBaseline("not json")).toThrow(/not valid JSON/);
     expect(() => parseBaseline('{"version":2,"issues":[]}')).toThrow(/version/);
     expect(() => parseBaseline('{"version":1,"issues":[{"route":"/a"}]}')).toThrow(/issue #0/);
+  });
+});
+
+describe("loadPreviousBaseline (used by the baseline command)", () => {
+  it("returns undefined only when the file does not exist", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "a11y-bl-"));
+    try {
+      expect(await loadPreviousBaseline(join(dir, "missing.json"))).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  it("throws on a corrupt baseline instead of letting it be overwritten", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "a11y-bl-"));
+    try {
+      const f = join(dir, "bad.json");
+      writeFileSync(f, "{bad", "utf8");
+      await expect(loadPreviousBaseline(f)).rejects.toThrow();
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
   });
 });

@@ -40,6 +40,18 @@ export async function loadBaseline(path: string): Promise<Baseline> {
   return parseBaseline(text);
 }
 
+/** For the "baseline" command: a missing file means no previous notes; anything else (corrupt JSON) is an error. */
+export async function loadPreviousBaseline(path: string): Promise<Baseline | undefined> {
+  let text: string;
+  try {
+    text = await readFile(path, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw e;
+  }
+  return parseBaseline(text);
+}
+
 export function serializeBaseline(b: Baseline): string {
   const issues = [...b.issues].sort(compareIssues);
   return JSON.stringify({ version: 1, issues }, null, 2) + "\n";

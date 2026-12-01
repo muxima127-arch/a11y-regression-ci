@@ -1,0 +1,37 @@
+{
+  "name": "a11y-regression-ci",
+  "version": "0.1.0",
+  "description": "Fail CI on NEW accessibility violations (axe-core + Playwright) by diffing against a baseline of known issues.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "a11y-ci": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "a11y": "tsx src/cli.ts",
+    "demo:baseline": "tsx src/cli.ts baseline --config demo/a11y.config.json --root demo/site-baseline",
+    "demo:ok": "tsx src/cli.ts check --config demo/a11y.config.json --root demo/site-baseline",
+    "demo:regressed": "tsx src/cli.ts check --config demo/a11y.config.json --root demo/site-regressed",
+    "demo:visual": "tsx scripts/visual-hash.ts demo/site-baseline demo/site-regressed"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12"
+  }
+}

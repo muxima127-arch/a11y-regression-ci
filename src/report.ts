@@ -108,8 +108,9 @@ export function toConsole(r: ReportInput): string {
 /** GitHub Actions workflow commands, one error annotation per blocking issue. */
 export function toGithubAnnotations(r: ReportInput): string[] {
   const esc = (s: string) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+  const escProp = (s: string) => esc(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
   return r.gate.blocking.map(
     (i) =>
-      `::error title=${esc(`a11y: ${i.rule}`)}::${esc(`${i.route} ${i.selector} (${i.impact}): ${i.help}`)}`,
+      `::error title=${escProp(`a11y: ${i.rule}`)}::${esc(`${i.route} ${i.selector} (${i.impact}): ${i.help}`)}`,
   );
 }

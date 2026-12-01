@@ -32,6 +32,10 @@ jobs:
       - name: "Demo: baseline site must pass"
         run: npm run demo:ok
       - name: "Demo: regressed site must fail (exit code 1 expected)"
+        # Annotations and job summary are switched off here: this failure is the expected result.
+        env:
+          GITHUB_ACTIONS: "false"
+          GITHUB_STEP_SUMMARY: ""
         run: |
           set +e
           npm run demo:regressed

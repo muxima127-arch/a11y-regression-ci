@@ -62,4 +62,12 @@ describe("report", () => {
     expect(lines[0]).toContain("line1%0Aline2 100%25");
     expect(lines[0]).not.toContain("\n");
   });
+
+  it("escapes ':' and ',' in the annotation title property", () => {
+    const i = input([]);
+    i.gate.blocking[0]!.rule = "odd:rule,id";
+    const line = toGithubAnnotations(i)[0]!;
+    const title = line.slice("::error title=".length, line.indexOf("::", "::error title=".length));
+    expect(title).toBe("a11y%3A odd%3Arule%2Cid");
+  });
 });

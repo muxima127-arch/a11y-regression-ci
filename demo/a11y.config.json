@@ -1,0 +1,6 @@
+{
+  "root": "site-baseline",
+  "routes": ["/index.html", "/products.html", "/contact.html"],
+  "baseline": "a11y-baseline.json",
+  "outDir": "out"
+}

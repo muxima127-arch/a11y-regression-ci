@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "issues": [
+    {
+      "route": "/contact.html",
+      "rule": "color-contrast",
+      "selector": "#helper",
+      "note": "known, synthetic demo issue"
+    },
+    {
+      "route": "/products.html",
+      "rule": "image-alt",
+      "selector": "#hero-photo",
+      "note": "known, synthetic demo issue"
+    }
+  ]
+}

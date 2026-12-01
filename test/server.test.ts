@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolve } from "node:path";
+import { resolve, join } from "node:path";
+import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolveInside, serveStatic } from "../src/server.js";
 
 describe("static server", () => {
@@ -18,6 +20,32 @@ describe("static server", () => {
       expect((await fetch(`${server.url}/missing.html`)).status).toBe(404);
     } finally {
       await server.close();
+    }
+  });
+
+  it("does not follow symlinks that point outside the root and hides dotfiles", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "a11y-srv-"));
+    try {
+      const root = join(dir, "root");
+      const outside = join(dir, "outside");
+      mkdirSync(root);
+      mkdirSync(outside);
+      writeFileSync(join(outside, "secret.txt"), "top secret");
+      writeFileSync(join(root, "ok.html"), "<h1>ok</h1>");
+      writeFileSync(join(root, ".hidden"), "dot");
+      symlinkSync(join(outside, "secret.txt"), join(root, "link.txt"));
+      const server = await serveStatic(root);
+      try {
+        expect((await fetch(`${server.url}/ok.html`)).status).toBe(200);
+        const link = await fetch(`${server.url}/link.txt`);
+        expect(link.status).toBe(403);
+        expect(await link.text()).not.toContain("top secret");
+        expect((await fetch(`${server.url}/.hidden`)).status).toBe(403);
+      } finally {
+        await server.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true });
     }
   });
 });

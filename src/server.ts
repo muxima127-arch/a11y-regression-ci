@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import type { AddressInfo } from "node:net";
 
@@ -43,7 +43,18 @@ export async function serveStatic(root: string): Promise<StaticServer> {
         res.writeHead(403).end("Forbidden");
         return;
       }
+      const rel = target.slice(resolve(root).length);
+      if (rel.split(sep).some((seg) => seg.startsWith(".") && seg.length > 1)) {
+        res.writeHead(403).end("Forbidden");
+        return;
+      }
       try {
+        const realRoot = await realpath(resolve(root));
+        const realTarget = await realpath(target);
+        if (realTarget !== realRoot && !realTarget.startsWith(realRoot + sep)) {
+          res.writeHead(403).end("Forbidden");
+          return;
+        }
         let file = target;
         const s = await stat(file);
         if (s.isDirectory()) file = join(file, "index.html");

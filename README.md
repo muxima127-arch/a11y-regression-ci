@@ -142,17 +142,17 @@ npm run build
 npm test
 ```
 
-36 tests in 7 files. 32 need no browser: baseline diff (no new, new, renamed selector, empty baseline, only scanned routes can be "fixed"), baseline parsing errors, impact gate, report rendering and escaping, config validation, static server and path traversal. They run on synthetic axe results in `test/fixtures/`. 4 tests drive a real Chromium over the demo sites and the CLI exit codes (0, 1, 2); they skip themselves when no Chromium is installed (checked by running with `PLAYWRIGHT_BROWSERS_PATH=/nonexistent`: 32 passed, 4 skipped). No test uses the internet; the server tests use loopback only.
+44 tests in 7 files. 40 need no browser: baseline diff (no new, new, renamed selector, empty baseline, only scanned routes can be "fixed"), baseline parsing errors, a corrupt baseline is not overwritten by the `baseline` command, impact gate, report rendering and escaping (including `:` and `,` in annotation titles), config validation (routes such as `//host/x` are rejected and routes are checked against the base origin), static server, path traversal, symlinks pointing outside the root and dotfiles. They run on synthetic axe results in `test/fixtures/`. 4 tests drive a real Chromium over the demo sites and the CLI exit codes (0, 1, 2); they skip themselves when no Chromium is installed (checked by running with `PLAYWRIGHT_BROWSERS_PATH=/nonexistent`: 40 passed, 4 skipped). No test uses the internet; the server tests use loopback only.
 
 ## What was run, and what was not
 
 Run locally (macOS, Apple M2 arm64, Node v24.14.1, npm 11.11.0, Playwright 1.65.1 with Chromium headless shell 159.0.8154.6, axe-core 4.14.1, vitest 4.1.12):
 
-- From a clean state (`node_modules` and `dist` deleted, then `npm ci`): `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` all pass (36/36).
+- From a clean state (`node_modules` and `dist` deleted, then `npm ci`): `npm run lint`, `npm run typecheck`, `npm run build`, `npm test` all pass (44/44).
 - `npm run demo:baseline`, `demo:ok`, `demo:regressed`, `demo:visual` with the outputs above.
 - `--base-url` against a local `python3 -m http.server`: exit 1 with the same new issue.
 - `dist/cli.js` after the build: exit 1 on the regressed site.
-- The `GITHUB_ACTIONS=true` annotation line, printed locally.
+- The `GITHUB_ACTIONS=true` annotation line, printed locally. (The CI step for the expected failure now sets `GITHUB_ACTIONS=false`; that change has not run on GitHub.)
 
 **PENDING (not run yet):**
 
@@ -170,7 +170,7 @@ Integrations tested with mocks: none are mocked. axe-core and Chromium are real 
 - One viewport (1280x800), one browser, initial page load only. States behind clicks, logins or scrolling are not visited unless they have their own route.
 - Fragile selectors, see the technical decision.
 - The baseline is a file in the repo. Anyone can add an entry to silence a problem; review baseline changes in pull requests.
-- The static server is a minimal helper for demos and simple static sites, not a replacement for your dev server.
+- The static server refuses `..` paths, symlinks that resolve outside the root and dotfiles. It is a minimal helper for demos and simple static sites, not a replacement for your dev server.
 - Not published to npm; run it from a clone.
 
 ## Next steps
